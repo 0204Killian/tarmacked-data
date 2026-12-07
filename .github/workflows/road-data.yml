@@ -1,9 +1,12 @@
 name: Road data
-run-name: "Road data: ${{ inputs.regions || 'all regions (monthly)' }}"
+run-name: "Road data: ${{ inputs.regions || format('{0} (monthly)', vars.MONTHLY_REGIONS || 'ie,gb,fr') }}"
 
 # Rebuilds the road data from OpenStreetMap and puts it on
-# tiles.tarmacked.com: every region on the 2nd of each month (Geofabrik's
-# extracts from the 1st), or by hand from the Actions tab (pick regions).
+# tiles.tarmacked.com: on the 2nd of each month (Geofabrik's extracts from
+# the 1st), or by hand from the Actions tab / admin Road data (pick regions).
+# The monthly run only rebuilds MONTHLY_REGIONS: the repository variable of
+# that name if set (Settings → Secrets and variables → Actions → Variables),
+# else ie,gb,fr. Other countries keep their last data until added there.
 #
 # This repo is public so these long runs are free. The pipeline code itself
 # (scripts/pipeline) lives in the private app repo, 0204Killian/tarmacked,
@@ -46,7 +49,7 @@ jobs:
           sparse-checkout: scripts/pipeline
           persist-credentials: false
       - id: list
-        run: echo "regions=$(node scripts/pipeline/regions.js matrix '${{ github.event.inputs.regions || 'all' }}')" >> "$GITHUB_OUTPUT"
+        run: echo "regions=$(node scripts/pipeline/regions.js matrix '${{ github.event.inputs.regions || vars.MONTHLY_REGIONS || 'ie,gb,fr' }}')" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
