@@ -74,7 +74,13 @@ jobs:
 
       # Carries on above the build numbers used from the app repo (runs 1–999).
       - name: Build number
-        run: /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $((1000 + ${{ github.run_number }}))" ios/tarmacked/Info.plist
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $((1000 + ${{ github.run_number }}))" ios/tarmacked/Info.plist
+          # 1.0.3: the sat-nav's Live Activity extension must carry the same build number.
+          for f in ios/TarmackedNavActivity/*-Info.plist; do
+            [ -f "$f" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $((1000 + ${{ github.run_number }}))" "$f"
+          done
+          true
 
       - name: Install CocoaPods
         run: cd ios && pod install
